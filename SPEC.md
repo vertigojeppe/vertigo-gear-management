@@ -70,7 +70,7 @@ Build us a self-hosted web application that solves this. Multiple users, shared 
 ### 7. Google Calendar integration
 - **iCal feeds** (read-only, no Google API needed): the app exposes secret-token URLs for `all projects`, `all rentals`, and `my jobs` (per user, only projects where that user is on the crew). Events carry project name, client, venue, phase (prep / build-up / show / pack-down / return) and a link to the project page. Users subscribe to these in Google Calendar.
 - **Push to a shared Google Calendar** via the Google Calendar API using a service account that has been shared onto the calendar (document the Google Cloud setup step by step in the README). When a project becomes `confirmed` or its dates/venue change, create or update one event per phase on the shared calendar; add assigned crew as attendees if the user has a Google email on file; delete the events if the project is cancelled. Store the Google event IDs on the project so updates are idempotent. Same for rentals on a separate "Rentals" calendar.
-- Sync is **one-way (app → Google)**. The app is the source of truth; never read edits back from Google.
+- Sync started one-way (app → Google). Since December 2026 edits in the shared projects calendar come back: moved job events change the job's dates, edited or deleted meetings / time off change the entry, and events people add there become calendar entries (see DECISIONS.md, 2026-12-07).
 - Integration must be optional and configured by env vars; the app runs fine without it.
 
 ### 8. Users & permissions

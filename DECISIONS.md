@@ -592,3 +592,18 @@ and the source is always the manufacturer. Every value comes with the
 words it was read from and goes through the spec sheet review, because the
 extraction can be wrong. The source and the extractor are separate
 interfaces, so a searching source or another provider can replace either.
+
+## 2026-12-07 — Google Calendar edits come back (polling, comparison against the push)
+
+People move things in Google Calendar, so the shared projects calendar is
+read back. Polling every two minutes with a sync token, not push
+notifications: no public webhook, no channel renewals, and one request
+when nothing changed. Echoes of the app's own push are recognised by
+comparing the event with what the app would push now (times, summary),
+not by etags or markers, so events pushed before this existed work too.
+Job events are taken into the job (the user chose this over flagging):
+a timed build-up / pack-down event carries the call time and its day
+shifts the phase, the all-day banner's first day shifts the whole job;
+anything without a field (deletions, a resized banner) is pushed back.
+New events become entries only when a user of the app made them, and
+all-day ones are that person's time off, as chosen.

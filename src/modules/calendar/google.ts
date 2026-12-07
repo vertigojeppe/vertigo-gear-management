@@ -1,5 +1,6 @@
 import { createSign } from "node:crypto";
 import { readFileSync } from "node:fs";
+import type { PulledEvent } from "./pull-logic";
 
 /**
  * Minimal Google Calendar API v3 client using a service account.
@@ -130,6 +131,26 @@ export class GoogleCalendar {
     if (!res.ok) throw new Error(`Google Calendar ${res.status}: ${(await res.text()).slice(0, 300)}`);
     const json = (await res.json()) as { id: string };
     return json.id;
+  }
+
+  /**
+   * Every event changed since `syncToken` (deleted ones with status
+   * "cancelled"), and the token for next time. Without a token: every
+   * event, to start from. "expired": Google dropped the token; start over.
+   */
+  async changes(calendarId: string, syncToken: string | null): Promise<{ events: PulledEvent[]; nextSyncToken: string } | "expired"> {
+    const events: PulledEvent[] = [];
+    let pageToken: string | undefined;
+    for (;;) {
+      const q = new URLSearchParams({ maxResults: "2500", ...(syncToken ? { syncToken } : {}), ...(pageToken ? { pageToken } : {}) });
+      const res = await this.call("GET", `/calendars/${encodeURIComponent(calendarId)}/events?${q}`);
+      if (res.status === 410) return "expired";
+      if (!res.ok) throw new Error(`Google Calendar list ${res.status}: ${(await res.text()).slice(0, 300)}`);
+      const json = (await res.json()) as { items?: PulledEvent[]; nextPageToken?: string; nextSyncToken?: string };
+      events.push(...(json.items ?? []));
+      pageToken = json.nextPageToken;
+      if (!pageToken) return { events, nextSyncToken: json.nextSyncToken ?? syncToken ?? "" };
+    }
   }
 
   async delete(calendarId: string, eventId: string, opts: { sendUpdates?: boolean } = {}): Promise<void> {
