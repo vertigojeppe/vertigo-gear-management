@@ -700,8 +700,28 @@ rental on a second calendar. A job is one all-day event over its whole
 span, with the phases in its description, plus timed events for the show
 and for each build-up and pack-down day from its call time (how long those
 last is set under Settings › Calendar). The subscribe feeds show jobs the
-same way. Sync is one-way:
-the app is the source of truth and never reads edits back from Google.
+same way.
+
+Changes made in Google come back. Every two minutes the app asks the
+shared projects calendar what changed and saves it in the app:
+
+- **Jobs**: drag the show and its times follow; move a build-up or
+  pack-down event to another time and that is the new call time, or to
+  another day and the whole build-up (pack-down) moves with it; drag the
+  all-day job event to another day and the whole job moves. Changes the
+  job has no field for (a deleted event, a longer all-day event) are put
+  back the next time the job syncs.
+- **Meetings, assignments and time off**: moving, renaming or deleting
+  them in the shared calendar does the same in the app (time off keeps its
+  title). With invitations on, only the copy in the shared calendar is
+  read, not the invitation in the creator's own calendar.
+- **New events** someone adds to the shared calendar become calendar
+  entries: all-day ones time off for whoever made it, timed ones a meeting
+  with the attendees. Only events made by a user of the app (by their
+  Google address or sign-in email) count; repeating events are left out.
+
+The very first check only notes where the calendar stands, so nothing
+from before is imported.
 
 1. In [Google Cloud Console](https://console.cloud.google.com/), create a
    project (or use an existing one) and enable the **Google Calendar API**

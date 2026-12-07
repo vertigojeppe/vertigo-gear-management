@@ -956,6 +956,25 @@ the module.
 - Google push (`src/modules/calendar/sync.ts`) is idempotent via
   `googleEventIds` on the row; the REST client is `google.ts` (service
   account JWT, no SDK). Tests inject a fake client.
+- Google → app (`calendar/pull.ts`, pure rules in `pull-logic.ts`):
+  `startCalendarPull` (instrumentation, every 2 min, not with
+  `OUTBOX_DISABLED`) asks the shared projects calendar for changes with
+  a sync token (`GoogleCalendar.changes`, AppSetting `googlePull`; the
+  first run only stores the token). Events are matched to rows by the
+  stored ids (`googleEventIds`, an entry's `eventId` / `copyId`). An
+  event that reads as the app would push it is an echo and skipped
+  (`sameWhen`, summary). Jobs: `jobEdit` (show times; a build-up /
+  pack-down day's time is the call, its day shifts the phase; the banner's
+  first day shifts the job), saved through `projects.update` with
+  `projectInputFrom(dto)`; anything else (deleted, banner resized) queues
+  a re-push. Entries: `entryEdit` (times, title out of the decoration via
+  `titleFromSummary`, location) through `entries.update`; cancelled →
+  `entries.remove`, unless a sync of that entry is pending or running
+  (it may be swapping events). Unknown events made by a user (not the
+  service account, not recurring) → `newEntryFrom` (all-day = time off,
+  timed = meeting) via `entries.create(.., { googleEvent })`, so the
+  entry takes that event over. The acting `GOOGLE` actor has no id
+  (`logActivity` writes no user).
 - iCal feeds: `src/modules/calendar/feeds.ts`, served at
   `/api/calendar/<token>.ics`. Project feeds go back
   `FEED_HISTORY_DAYS` (a year, by `reserveTo`); calendar apps poll them,

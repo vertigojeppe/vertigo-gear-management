@@ -3,7 +3,7 @@ import { diffFields, logActivity } from "@/lib/activity";
 import { assertCan } from "@/lib/auth/permissions";
 import type { Actor } from "@/lib/auth/session";
 import type { CustomFieldValues } from "@/lib/custom-fields";
-import { dateFromString, dateToString, dayInZone, maxDate, minDate, zonedInputToDate, type DateString } from "@/lib/dates";
+import { dateFromString, dateToString, dateToZonedInput, dayInZone, maxDate, minDate, zonedInputToDate, type DateString } from "@/lib/dates";
 import { emitEvent } from "@/lib/events";
 import { PROJECT_STATUSES, type ProjectStatus } from "../../../config/app.config";
 import { checkRequest, type AllocationLike, type Availability, type Window } from "./availability";
@@ -144,6 +144,34 @@ export function toProjectDto(p: ProjectRow): ProjectDto {
     customFields: (p.customFields ?? {}) as CustomFieldValues,
     createdAt: p.createdAt,
     updatedAt: p.updatedAt,
+  };
+}
+
+/**
+ * A project as the form would post it, to save it back with a few fields
+ * changed (Google Calendar edits, calendar/pull.ts). Every field is listed,
+ * so a new form field cannot be dropped here unnoticed.
+ */
+export function projectInputFrom(p: ProjectDto): { [K in keyof Required<ProjectInput>]: ProjectInput[K] } {
+  return {
+    name: p.name,
+    clientId: p.clientId ?? undefined,
+    venueName: p.venueName ?? undefined,
+    venueAddress: p.venueAddress ?? undefined,
+    status: p.status,
+    prepStart: p.prepStart ?? undefined,
+    prepEnd: p.prepEnd ?? undefined,
+    buildStart: p.buildStart ?? undefined,
+    buildEnd: p.buildEnd ?? undefined,
+    buildCall: p.buildCall ?? undefined,
+    showStart: p.showStart ? dateToZonedInput(p.showStart) : undefined,
+    showEnd: p.showEnd ? dateToZonedInput(p.showEnd) : undefined,
+    packStart: p.packStart ?? undefined,
+    packEnd: p.packEnd ?? undefined,
+    packCall: p.packCall ?? undefined,
+    returnDate: p.returnDate ?? undefined,
+    notes: p.notes ?? undefined,
+    linksText: linksToText(p.externalLinks) || undefined,
   };
 }
 

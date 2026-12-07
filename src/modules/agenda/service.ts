@@ -45,12 +45,13 @@ async function prepare(actor: Actor, input: EntryInput, peopleIds: string[]) {
  * its Google event to that job, since the row that stored it is gone.
  */
 export const entries = {
-  async create(actor: Actor, input: EntryInput, peopleIds: string[]): Promise<string> {
+  /** `googleEvent`: the Google event it came from (made in Google, calendar/pull.ts), which the sync then takes over instead of adding one. */
+  async create(actor: Actor, input: EntryInput, peopleIds: string[], opts: { googleEvent?: { calendarId: string; subject: null; eventId: string } } = {}): Promise<string> {
     assertCan(actor, "agenda.write");
     const d = await prepare(actor, input, peopleIds);
     const id = await prisma.$transaction(async (tx) => {
       const e = await tx.calendarEntry.create({
-        data: { kind: d.kind, title: d.title, notes: d.notes, location: d.location, projectId: d.projectId, allDay: d.allDay, startsAt: d.startsAt, endsAt: d.endsAt, guests: d.guests, createdById: actor.id, people: { create: d.people.map((userId) => ({ userId })) } },
+        data: { kind: d.kind, title: d.title, notes: d.notes, location: d.location, projectId: d.projectId, allDay: d.allDay, startsAt: d.startsAt, endsAt: d.endsAt, guests: d.guests, createdById: actor.id, googleEvent: opts.googleEvent, people: { create: d.people.map((userId) => ({ userId })) } },
       });
       await logActivity(actor, { entityType: "entry", entityId: e.id, action: "created", summary: `Added ${describe(e)}` }, tx);
       return e.id;

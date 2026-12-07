@@ -18,7 +18,8 @@ export type ActivityInput = {
 export async function logActivity(actor: Actor | null, input: ActivityInput, db: Db | Parameters<Parameters<Db["$transaction"]>[0]>[0] = prisma) {
   await db.activityLog.create({
     data: {
-      userId: actor?.id ?? null,
+      // An actor without an id (Google Calendar, calendar/pull.ts) is no user.
+      userId: actor?.id || null,
       entityType: input.entityType,
       entityId: input.entityId,
       action: input.action,

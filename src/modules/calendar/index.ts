@@ -7,3 +7,4 @@ export { jobEvents } from "./job-events";
 export { isGoogleConfigured, GoogleCalendar, serviceAccountClientId, CALENDAR_SCOPE } from "./google";
 export type { GoogleEvent } from "./google";
 export { registerCalendarHandlers } from "./handlers";
+export { pullCalendar, startCalendarPull } from "./pull";

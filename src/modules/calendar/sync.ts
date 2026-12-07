@@ -11,8 +11,8 @@ import { modelLabel } from "@/lib/format";
 /**
  * One-way push of projects and rentals to shared Google calendars.
  * Idempotent: event ids are stored on the row (googleEventIds JSON) and
- * reused on later syncs. The app is the source of truth; nothing is read
- * back from Google.
+ * reused on later syncs. Changes people make in Google come back through
+ * pull.ts, which saves them in the app; the push then follows as usual.
  */
 const TZ = appConfig.timezone;
 
