@@ -714,7 +714,7 @@
     "addTitle": "Projektkalenderen til alle",
     "addIntro": "Deler projektkalenderen med alle brugere (Foretag ændringer i begivenheder) og tilføjer den i deres egen Google Kalender, så den vises på nettet, telefoner og Macs uden en feed-adresse. Kan trykkes igen, fx når der er kommet en ny bruger.",
     "addStep1": "Giv i Google Kalender servicekontoen \"Foretag ændringer og administrer deling\" på projektkalenderen (Indstillinger og deling › Del med bestemte personer).",
-    "addStep2": "Tilføj dette scope ved siden af det andet i den domænedækkende delegering for klient-id'et nedenfor (se Invitationer):",
+    "addStep2": "Tilføj disse to scopes efter de andre (adskilt med komma) i den domænedækkende delegering for klient-id'et nedenfor (se Invitationer):",
     "addForEveryone": "Tilføj for alle",
     "addOutcome": {
       "added": "Tilføjet i deres Google Kalender",

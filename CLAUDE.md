@@ -713,7 +713,9 @@ the module.
   in calendar/share.ts, `shareCalendarWith` tested with a fake): reads the
   projects calendar's ACL as the service account (full calendar scope,
   needs "manage sharing"), shares it as writer with each active, unhidden,
-  non-display user's Google address that lacks owner/writer, then
+  non-display user's Google address that lacks owner/writer acting as
+  the calendar's owner from the ACL (`CALENDAR_ACL_SCOPE`; Workspace
+  answers 403 to the service account itself), then
   `addToList` acting as them (`CALENDAR_LIST_SCOPE` in the delegation).
   Results per person: added | already | shared_only | failed.
 

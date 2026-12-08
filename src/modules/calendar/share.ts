@@ -5,9 +5,11 @@ import { GoogleCalendar, GoogleDelegationError, googleConfig } from "./google";
 
 /**
  * Settings › Calendar › "Add for everyone": share the projects calendar
- * with every user (writer, quietly) as the service account, then add it to
- * each person's own calendar list acting as them (domain-wide delegation
- * with CALENDAR_LIST_SCOPE). Safe to repeat: people who already have it
+ * with every user (writer, quietly) acting as the calendar's owner, since
+ * Workspace refuses sharing changes from the service account (an outside
+ * address) even when it may manage sharing; then add it to each person's
+ * own calendar list acting as them (domain-wide delegation with
+ * CALENDAR_ACL_SCOPE and CALENDAR_LIST_SCOPE). Safe to repeat: people who already have it
  * are left as they are, and an owner is never downgraded.
  */
 export type CalendarShareResult = { name: string; email: string; outcome: "added" | "already" | "shared_only" | "failed"; error?: string };
@@ -16,17 +18,21 @@ type ShareClient = Pick<GoogleCalendar, "sharing" | "share" | "addToList">;
 
 export async function shareCalendarWith(calendarId: string, people: { name: string; email: string }[], client: (subject?: string) => ShareClient): Promise<CalendarShareResult[]> {
   const roles = await client().sharing(calendarId);
+  // The person who owns the calendar (not the service account or a group / calendar address).
+  const owner = [...roles].find(([a, role]) => role === "owner" && !a.endsWith(".gserviceaccount.com") && !a.endsWith("calendar.google.com"))?.[0];
+  const sharer = client(owner);
   const out: CalendarShareResult[] = [];
   for (const p of people) {
     const email = p.email.toLowerCase();
     let shared = false;
     try {
       if (!["owner", "writer"].includes(roles.get(email) ?? "")) {
-        await client().share(calendarId, email, "writer");
+        await sharer.share(calendarId, email, "writer");
         shared = true;
       }
     } catch (err) {
-      out.push({ ...p, email, outcome: "failed", error: err instanceof Error ? err.message : String(err) });
+      const error = err instanceof GoogleDelegationError ? `Google will not let the app act as the calendar's owner (${owner}): add the calendar.acls scope to the delegation` : err instanceof Error ? err.message : String(err);
+      out.push({ ...p, email, outcome: "failed", error });
       continue;
     }
     try {

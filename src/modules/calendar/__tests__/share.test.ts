@@ -5,6 +5,7 @@ import { shareCalendarWith } from "../share";
 /** The projects calendar for everyone, against a fake Google: who gets shared, listed, or reported. */
 class FakeGoogle {
   roles = new Map([
+    ["sa@x.iam.gserviceaccount.com", "owner"],
     ["owner@vertigo.dk", "owner"],
     ["bo@vertigo.dk", "writer"],
     ["cy@vertigo.dk", "reader"],
@@ -13,11 +14,13 @@ class FakeGoogle {
   noDelegation = new Set(["gmail@gmail.com"]);
   refuseShare = new Set(["bad@vertigo.dk"]);
   shared: string[] = [];
+  sharedAs = new Set<string | undefined>();
   client = (subject?: string) => ({
     sharing: async () => new Map(this.roles),
     share: async (_cal: string, email: string) => {
       if (this.refuseShare.has(email)) throw new Error("Google Calendar share 400");
       this.shared.push(email);
+      this.sharedAs.add(subject);
     },
     addToList: async () => {
       if (this.noDelegation.has(subject!)) throw new GoogleDelegationError("no");
@@ -44,5 +47,7 @@ describe("shareCalendarWith", () => {
     // The owner keeps owner; readers are raised to writer.
     expect(g.shared).toEqual(["cy@vertigo.dk", "dan@vertigo.dk", "gmail@gmail.com"]);
     expect(out[5].error).toContain("400");
+    // Shared acting as the calendar's owner, not as the service account.
+    expect([...g.sharedAs]).toEqual(["owner@vertigo.dk"]);
   });
 });

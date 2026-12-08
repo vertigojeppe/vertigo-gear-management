@@ -714,7 +714,7 @@
     "addTitle": "Projects calendar for everyone",
     "addIntro": "Shares the projects calendar with every user (Make changes to events) and adds it to their own Google Calendar, so it shows on the web, phones and Macs without a feed address. Safe to press again, e.g. after adding a user.",
     "addStep1": "In Google Calendar, give the service account \"Make changes and manage sharing\" on the projects calendar (Settings and sharing › Share with specific people).",
-    "addStep2": "In the domain-wide delegation for the client ID below (see Invitations), add this scope next to the other one:",
+    "addStep2": "In the domain-wide delegation for the client ID below (see Invitations), add these two scopes after the others (comma-separated):",
     "addForEveryone": "Add for everyone",
     "addOutcome": {
       "added": "Added to their Google Calendar",

@@ -55,6 +55,8 @@ export function isGoogleConfigured(): boolean {
 
 /** Adding a calendar to someone's own list (acting as them); the delegation must allow it too. */
 export const CALENDAR_LIST_SCOPE = "https://www.googleapis.com/auth/calendar.calendarlist";
+/** Sharing a calendar acting as its owner (Workspace refuses sharing changes from the service account); the delegation must allow it too. */
+export const CALENDAR_ACL_SCOPE = "https://www.googleapis.com/auth/calendar.acls";
 /** The service account's own access to a calendar's sharing (no delegation involved). */
 const FULL_SCOPE = "https://www.googleapis.com/auth/calendar";
 
@@ -176,7 +178,7 @@ export class GoogleCalendar {
 
   /** Share the calendar with one person, quietly (no email from Google). */
   async share(calendarId: string, email: string, role: "writer"): Promise<void> {
-    const res = await this.call("POST", `/calendars/${encodeURIComponent(calendarId)}/acl?sendNotifications=false`, { role, scope: { type: "user", value: email } }, FULL_SCOPE);
+    const res = await this.call("POST", `/calendars/${encodeURIComponent(calendarId)}/acl?sendNotifications=false`, { role, scope: { type: "user", value: email } }, CALENDAR_ACL_SCOPE);
     if (!res.ok) throw new Error(`Google Calendar share ${res.status}: ${(await res.text()).slice(0, 300)}`);
   }
 
