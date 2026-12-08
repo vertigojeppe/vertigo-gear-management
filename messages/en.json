@@ -713,7 +713,7 @@
     "invitesSaved": "Saved. Upcoming entries are being moved.",
     "addTitle": "Projects calendar for everyone",
     "addIntro": "Shares the projects calendar with every user (Make changes to events) and adds it to their own Google Calendar, so it shows on the web, phones and Macs without a feed address. Safe to press again, e.g. after adding a user.",
-    "addStep1": "In Google Calendar, give the service account \"Make changes and manage sharing\" on the projects calendar (Settings and sharing › Share with specific people).",
+    "addStep1": "Press it yourself as an admin who owns the projects calendar or has \"Make changes and manage sharing\" on it, with your Vertigo Google address as your Google email. The app shares acting as you; the service account cannot be given that right.",
     "addStep2": "In the domain-wide delegation for the client ID below (see Invitations), add these two scopes after the others (comma-separated):",
     "addForEveryone": "Add for everyone",
     "addOutcome": {

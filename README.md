@@ -795,12 +795,12 @@ contact library and earlier guests.
 everyone* shares the projects calendar with every user (Make changes to
 events, no email from Google) and adds it to each person's own Google
 Calendar, so it shows on the web, phones and Macs without anyone
-subscribing to a feed. It needs the service account to have **Make
-changes and manage sharing** on the projects calendar (to read who has
-it), and `https://www.googleapis.com/auth/calendar.calendarlist` and
-`https://www.googleapis.com/auth/calendar.acls` added to the delegation's
-scopes: Workspace refuses sharing changes from the service account
-itself, so the app shares acting as the calendar's owner. People Google will not act as (not a Workspace
+subscribing to a feed. The app shares acting as the admin who presses it
+(Workspace will not give the service account "manage sharing"), so that
+admin must own the projects calendar or have **Make changes and manage
+sharing** on it, and `https://www.googleapis.com/auth/calendar.calendarlist`
+and `https://www.googleapis.com/auth/calendar.acls` must be added to the
+delegation's scopes. People Google will not act as (not a Workspace
 address) are still shared with and add it under *Other calendars*. Press
 it again after adding users; nobody who has it is changed.
 

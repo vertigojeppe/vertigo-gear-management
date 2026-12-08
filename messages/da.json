@@ -713,7 +713,7 @@
     "invitesSaved": "Gemt. Kommende aftaler flyttes.",
     "addTitle": "Projektkalenderen til alle",
     "addIntro": "Deler projektkalenderen med alle brugere (Foretag ændringer i begivenheder) og tilføjer den i deres egen Google Kalender, så den vises på nettet, telefoner og Macs uden en feed-adresse. Kan trykkes igen, fx når der er kommet en ny bruger.",
-    "addStep1": "Giv i Google Kalender servicekontoen \"Foretag ændringer og administrer deling\" på projektkalenderen (Indstillinger og deling › Del med bestemte personer).",
+    "addStep1": "Tryk selv som administrator, der ejer projektkalenderen eller har \"Foretag ændringer og administrer deling\" på den, med din Vertigo Google-adresse som Google-mail. Appen deler som dig; servicekontoen kan ikke få den ret.",
     "addStep2": "Tilføj disse to scopes efter de andre (adskilt med komma) i den domænedækkende delegering for klient-id'et nedenfor (se Invitationer):",
     "addForEveryone": "Tilføj for alle",
     "addOutcome": {
