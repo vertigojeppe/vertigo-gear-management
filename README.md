@@ -717,7 +717,8 @@ shared projects calendar what changed and saves it in the app:
   read, not the invitation in the creator's own calendar.
 - **New events** someone adds to the shared calendar become calendar
   entries: all-day ones an assignment, timed ones a meeting, for whoever
-  made it and the attendees (time off is only made in the app). The event
+  made it and the attendees. A title starting "Off:" (like "Off: Holiday")
+  is time off for whoever made it, over the whole days it touches. The event
   stays where it was made, as the one event. Only events with a title made
   by a user of the app (by their Google address or sign-in email) count;
   repeating events are left out.

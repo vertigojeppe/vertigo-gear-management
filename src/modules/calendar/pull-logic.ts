@@ -147,7 +147,8 @@ export function entryEdit(entry: EntryForm, ev: PulledEvent, pushed: { summary: 
  * A new calendar entry for an event someone made in the shared calendar:
  * whole days are an assignment, anything timed a meeting, with whoever made
  * it and the attendees who are users as its people and the rest as guests.
- * Never time off: that is only made in the app. `users` maps lower-case
+ * A title starting "Off:" is time off for whoever made it, over the whole
+ * days it touches (the rest of the title is its title). `users` maps lower-case
  * addresses (Google address and sign-in email) to user ids. Null for events
  * this cannot represent.
  */
@@ -155,6 +156,11 @@ export function newEntryFrom(ev: PulledEvent, creatorId: string, users: Map<stri
   const when = eventWhen(ev);
   const title = (ev.summary ?? "").trim();
   if (!when || !title || ev.recurrence?.length || ev.recurringEventId) return null;
+  const off = /^off\s*:\s*/i.exec(title);
+  if (off) {
+    const days: Pick<EntryForm, "allDay" | "fromDate" | "toDate"> = when.allDay ? { allDay: true, fromDate: when.first, toDate: when.last } : { allDay: true, fromDate: dateToZonedInput(when.start).slice(0, 10), toDate: dateToZonedInput(new Date(Math.max(when.start.getTime(), when.end.getTime() - 1))).slice(0, 10) };
+    return { input: { kind: "time_off", title: title.slice(off[0].length), notes: ev.description?.trim() || undefined, ...days }, people: [creatorId] };
+  }
   const emails = [...new Set((ev.attendees ?? []).filter((a) => a.email && !a.resource).map((a) => a.email!.toLowerCase()))];
   const people = [...new Set([creatorId, ...emails.flatMap((e) => (users.has(e) ? [users.get(e)!] : []))])];
   const guests = emails.filter((e) => !users.has(e));
