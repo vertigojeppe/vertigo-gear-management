@@ -33,7 +33,9 @@ const PULL_MS = 2 * 60_000;
 /** Who changes things on Google's behalf: no user, so activity rows have none. */
 const GOOGLE: Actor = { id: "", email: "", name: "Google Calendar", role: "admin" };
 
-type PullClient = Pick<GoogleCalendar, "changes">;
+type PullClient = Pick<GoogleCalendar, "changes" | "exists">;
+/** A deletion seen while the entry's own sync was under way, to look at again once it is done. */
+type Recheck = { entryId: string; eventId: string };
 type Ref = { kind: "project"; id: string; key: string } | { kind: "entry"; id: string };
 
 export async function pullCalendar(client?: PullClient): Promise<"skipped" | "started" | { changed: number; applied: number }> {
@@ -41,22 +43,26 @@ export async function pullCalendar(client?: PullClient): Promise<"skipped" | "st
   if (!cfg) return "skipped";
   const calendarId = cfg.calendars.projects;
   const google = client ?? new GoogleCalendar(cfg.account);
-  const saved = (await prisma.appSetting.findUnique({ where: { key: SETTING } }))?.value as { calendarId?: string; token?: string } | undefined;
+  const saved = (await prisma.appSetting.findUnique({ where: { key: SETTING } }))?.value as { calendarId?: string; token?: string; recheck?: Recheck[] } | undefined;
   const token = saved?.calendarId === calendarId ? (saved.token ?? null) : null;
   let result = await google.changes(calendarId, token);
   if (result === "expired") result = await google.changes(calendarId, null);
   if (result === "expired") throw new Error("Google refused a fresh calendar listing");
-  const save = (t: string) => prisma.appSetting.upsert({ where: { key: SETTING }, create: { key: SETTING, value: { calendarId, token: t } }, update: { value: { calendarId, token: t } } });
+  const recheck: Recheck[] = [];
+  const save = (t: string) => {
+    const value = { calendarId, token: t, ...(recheck.length ? { recheck } : {}) };
+    return prisma.appSetting.upsert({ where: { key: SETTING }, create: { key: SETTING, value }, update: { value } });
+  };
   if (!token) {
     await save(result.nextSyncToken);
     return "started";
   }
-  let applied = 0;
+  let applied = await recheckDeletions(google, calendarId, saved?.recheck ?? [], recheck);
   if (result.events.length) {
     const ctx = await context(calendarId);
     for (const ev of result.events) {
       try {
-        if (await applyEvent(ev, ctx, cfg.account.client_email)) applied++;
+        if (await applyEvent(ev, ctx, cfg.account.client_email, recheck)) applied++;
       } catch (err) {
         // One event the app cannot take must not hold up the rest; it is not retried.
         console.error("[calendar pull]", ev.id, err);
@@ -89,10 +95,10 @@ async function context(calendarId: string) {
 type Ctx = Awaited<ReturnType<typeof context>>;
 
 /** True when the app changed something because of this event. */
-async function applyEvent(ev: PulledEvent, ctx: Ctx, ownEmail: string): Promise<boolean> {
+async function applyEvent(ev: PulledEvent, ctx: Ctx, ownEmail: string, recheck: Recheck[]): Promise<boolean> {
   const ref = ctx.refs.get(ev.id);
   if (ref?.kind === "project") return applyJobEvent(ev, ref);
-  if (ref?.kind === "entry") return applyEntryEvent(ev, ref.id, ctx.calendarId);
+  if (ref?.kind === "entry") return applyEntryEvent(ev, ref.id, ctx.calendarId, recheck);
   // Not ours yet: someone made it in Google. Gone again, or made by the app (an old event it let go of): nothing to do.
   if (ev.status === "cancelled" || ev.creator?.email?.toLowerCase() === ownEmail.toLowerCase()) return false;
   const creator = ctx.users.get((ev.creator?.email ?? ev.organizer?.email ?? "").toLowerCase());
@@ -122,13 +128,47 @@ async function applyJobEvent(ev: PulledEvent, ref: { id: string; key: string }):
   return true;
 }
 
-async function applyEntryEvent(ev: PulledEvent, entryId: string, calendarId: string): Promise<boolean> {
+/** A sync of this entry is waiting or running (it may be swapping its events). */
+const syncBusy = async (entryId: string) => Boolean(await prisma.outbox.findFirst({ where: { type: "calendar.sync_entry", status: { in: ["pending", "processing"] }, payload: { path: ["id"], equals: entryId } }, select: { id: true } }));
+
+/**
+ * Deletions seen while the entry's sync was under way: once it is done, an
+ * event the entry still points at that Google no longer has was deleted by
+ * someone, and the entry goes. One the sync let go of is the sync's own.
+ * Still busy or Google unreachable: kept in `left` for next time.
+ */
+async function recheckDeletions(google: PullClient, calendarId: string, list: Recheck[], left: Recheck[]): Promise<number> {
+  let applied = 0;
+  for (const r of list) {
+    try {
+      if (await syncBusy(r.entryId)) {
+        left.push(r);
+        continue;
+      }
+      const e = await prisma.calendarEntry.findUnique({ where: { id: r.entryId }, select: { googleEvent: true } });
+      const ref = e ? googleRef(e.googleEvent) : null;
+      const pointsAt = ref && (ref.copyId === r.eventId || (ref.calendarId === calendarId && !ref.subject && ref.eventId === r.eventId));
+      if (pointsAt && !(await google.exists(calendarId, r.eventId))) {
+        await entries.remove(GOOGLE, r.entryId);
+        applied++;
+      }
+    } catch (err) {
+      console.error("[calendar pull] recheck", r.eventId, err);
+      left.push(r);
+    }
+  }
+  return applied;
+}
+
+async function applyEntryEvent(ev: PulledEvent, entryId: string, calendarId: string, recheck: Recheck[]): Promise<boolean> {
   const e = await prisma.calendarEntry.findUnique({ where: { id: entryId }, include: { project: { select: { name: true } }, people: { include: { user: { select: { name: true, email: true, googleEmail: true } } } } } });
   if (!e) return false;
   if (ev.status === "cancelled") {
-    // A sync of this entry under way may be swapping its events: not a deletion by anyone.
-    const busy = await prisma.outbox.findFirst({ where: { type: "calendar.sync_entry", status: { in: ["pending", "processing"] }, payload: { path: ["id"], equals: e.id } } });
-    if (busy) return false;
+    // A sync of this entry under way may be swapping its events: look again once it is done.
+    if (await syncBusy(e.id)) {
+      recheck.push({ entryId: e.id, eventId: ev.id });
+      return false;
+    }
     await entries.remove(GOOGLE, e.id);
     return true;
   }

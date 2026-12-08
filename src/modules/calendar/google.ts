@@ -153,6 +153,14 @@ export class GoogleCalendar {
     }
   }
 
+  /** False when the event is deleted (cancelled, or gone altogether). */
+  async exists(calendarId: string, eventId: string): Promise<boolean> {
+    const res = await this.call("GET", `/calendars/${encodeURIComponent(calendarId)}/events/${encodeURIComponent(eventId)}`);
+    if (res.status === 404 || res.status === 410) return false;
+    if (!res.ok) throw new Error(`Google Calendar get ${res.status}`);
+    return ((await res.json()) as { status?: string }).status !== "cancelled";
+  }
+
   async delete(calendarId: string, eventId: string, opts: { sendUpdates?: boolean } = {}): Promise<void> {
     const res = await this.call("DELETE", `/calendars/${encodeURIComponent(calendarId)}/events/${encodeURIComponent(eventId)}${opts.sendUpdates ? "?sendUpdates=all" : ""}`);
     if (!res.ok && res.status !== 404 && res.status !== 410) throw new Error(`Google Calendar delete ${res.status}`);
