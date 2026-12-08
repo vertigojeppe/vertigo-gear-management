@@ -969,8 +969,10 @@ the module.
   `projectInputFrom(dto)`; anything else (deleted, banner resized) queues
   a re-push. Entries: `entryEdit` (times, title out of the decoration via
   `titleFromSummary`, location) through `entries.update`; cancelled →
-  `entries.remove`, unless a sync of that entry is pending or running
-  (it may be swapping events). Unknown events made by a user (not the
+  `entries.remove`; while a sync of that entry is pending or running
+  (it may be swapping events) the deletion waits in `googlePull.recheck`
+  and is looked at once the sync is done (`recheckDeletions`: the entry
+  still points at the event and `GoogleCalendar.exists` says it is gone). Unknown events made by a user (not the
   service account, not recurring, with a title) → `newEntryFrom`
   (all-day = assignment, timed = meeting; never time off) via
   `entries.create(.., { googleEvent: { .., fromGoogle: true } })`, so the

@@ -8,7 +8,8 @@ import type { PulledEvent } from "../pull-logic";
  * Google → app with a fake calendar: the first pull only takes the token;
  * then an echo of the app's own push is skipped, a moved build-up changes
  * the job's call time, an all-day event someone made becomes their
- * assignment (owning that event), and deleting an entry's event deletes the entry.
+ * assignment (owning that event), and deleting an entry's event deletes the entry
+ * (after its own sync, when one was under way).
  */
 const marker = `pull-${Date.now()}`;
 const SA = "sa@example.iam.gserviceaccount.com";
@@ -24,6 +25,10 @@ class FakeGoogle {
   async changes(_calendarId: string, token: string | null) {
     this.tokens.push(token);
     return this.answers.shift() ?? { events: [], nextSyncToken: token ?? "t0" };
+  }
+  deleted = new Set<string>();
+  async exists(_calendarId: string, eventId: string) {
+    return !this.deleted.has(eventId);
   }
 }
 
@@ -91,10 +96,18 @@ describe("pulling Google Calendar changes", () => {
     expect(off).toMatchObject({ kind: "assignment", allDay: true, startsAt: new Date("2030-07-01T00:00:00Z"), endsAt: new Date("2030-07-03T00:00:00Z"), createdById: user.id, googleEvent: { calendarId: "cal-projects", subject: null, eventId: `new-${marker}`, fromGoogle: true } });
     expect(off.people.map((x) => x.userId)).toEqual([user.id]);
 
-    // Deleted in Google: the entry goes (once its own sync is no longer under way).
-    await prisma.outbox.updateMany({ where: { type: "calendar.sync_entry", payload: { path: ["id"], equals: off.id } }, data: { status: "done" } });
+    // Deleted in Google while the entry's own sync is still waiting: left alone for now, looked at again later.
+    expect(await prisma.outbox.count({ where: { type: "calendar.sync_entry", status: "pending", payload: { path: ["id"], equals: off.id } } })).toBeGreaterThan(0);
+    google.deleted.add(`new-${marker}`);
     google.answers.push({ events: [{ id: `new-${marker}`, status: "cancelled" }], nextSyncToken: "t3" });
-    expect(await pullCalendar(google)).toEqual({ changed: 1, applied: 1 });
+    expect(await pullCalendar(google)).toEqual({ changed: 1, applied: 0 });
+    expect(await prisma.calendarEntry.findUnique({ where: { id: off.id } })).not.toBeNull();
+    expect(await pullCalendar(google)).toEqual({ changed: 0, applied: 0 });
+
+    // Sync done, the entry still points at the event and Google no longer has it: the entry goes.
+    await prisma.outbox.updateMany({ where: { type: "calendar.sync_entry", payload: { path: ["id"], equals: off.id } }, data: { status: "done" } });
+    expect(await pullCalendar(google)).toEqual({ changed: 0, applied: 1 });
     expect(await prisma.calendarEntry.findUnique({ where: { id: off.id } })).toBeNull();
+    expect((await prisma.appSetting.findUniqueOrThrow({ where: { key: "googlePull" } })).value).not.toHaveProperty("recheck");
   });
 });
