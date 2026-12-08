@@ -53,18 +53,21 @@ export function CallHoursForm({ hours }: { hours: number }) {
   );
 }
 
-export function FeedRow({ label, scope, path }: { label: string; scope: string; path: string }) {
+/** `rotate`: offer a new address (team-wide feeds: settings.manage only, as rotateFeedToken checks). */
+export function FeedRow({ label, scope, path, rotate = true }: { label: string; scope: string; path: string; rotate?: boolean }) {
   const t = useTranslations("calendar");
   return (
     <li className="flex flex-col gap-1 px-3 py-2 sm:flex-row sm:items-center sm:gap-3">
       <span className="w-32 shrink-0 font-medium">{label}</span>
       <ShareUrl path={path} />
-      <form action={rotateFeedToken}>
-        <input type="hidden" name="scope" value={scope} />
-        <ConfirmButton confirm={t("rotateConfirm")} variant="ghost" size="xs">
-          {t("rotate")}
-        </ConfirmButton>
-      </form>
+      {rotate && (
+        <form action={rotateFeedToken}>
+          <input type="hidden" name="scope" value={scope} />
+          <ConfirmButton confirm={t("rotateConfirm")} variant="ghost" size="xs">
+            {t("rotate")}
+          </ConfirmButton>
+        </form>
+      )}
     </li>
   );
 }
