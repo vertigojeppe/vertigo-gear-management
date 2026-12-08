@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { PageHeader } from "@/components/page-header";
 import { Badge } from "@/components/ui/badge";
-import { requireActor } from "@/lib/auth/session";
+import { can, requireActor } from "@/lib/auth/session";
 import { formatDateTime } from "@/lib/format";
 import { apiTokens, twoFactor } from "@/modules/users";
 import { feedTokens } from "@/modules/calendar";
@@ -21,6 +21,7 @@ export default async function AccountPage() {
   const tl = await getTranslations("language");
   const tokens = await apiTokens.listFor(actor.id);
   const mine = await feedTokens.ensure("mine", actor.id);
+  const projects = can(actor.role, "projects.read") ? await feedTokens.ensure("projects", null) : null;
   const tf = await twoFactor.status(actor.id);
   return (
     <div className="flex flex-col gap-8">
@@ -58,6 +59,7 @@ export default async function AccountPage() {
         </div>
         <ul className="divide-y rounded-md border text-sm">
           <FeedRow label={tcal("feedMine")} scope="mine" path={feedTokens.url(mine.token, "")} />
+          {projects && <FeedRow label={tcal("feedProjects")} scope="projects" path={feedTokens.url(projects.token, "")} rotate={can(actor.role, "settings.manage")} />}
         </ul>
       </section>
       <section className="flex flex-col gap-3">
