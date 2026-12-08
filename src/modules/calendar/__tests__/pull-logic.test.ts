@@ -48,9 +48,10 @@ describe("entries", () => {
     });
   });
 
-  it("makes time off from an all-day event and a meeting from a timed one", () => {
+  it("makes an assignment from an all-day event (never time off) and a meeting from a timed one", () => {
     const users = new Map([["bo@vertigo.dk", "u-bo"]]);
-    expect(newEntryFrom({ id: "x", summary: "Ferie", start: { date: "2030-07-01" }, end: { date: "2030-07-06" } }, "u-ana", users)).toEqual({ input: { kind: "time_off", title: "Ferie", location: undefined, notes: undefined, allDay: true, fromDate: "2030-07-01", toDate: "2030-07-05" }, people: ["u-ana"] });
+    expect(newEntryFrom({ id: "x", summary: "Delivery", start: { date: "2030-07-01" }, end: { date: "2030-07-06" } }, "u-ana", users)).toEqual({ input: { kind: "assignment", title: "Delivery", location: undefined, notes: undefined, allDay: true, fromDate: "2030-07-01", toDate: "2030-07-05", guestsText: undefined }, people: ["u-ana"] });
+    expect(newEntryFrom({ id: "x2", start: { date: "2030-07-01" } }, "u-ana", users)).toBeNull();
     const m = newEntryFrom({ id: "y", summary: "Site visit", start: { dateTime: "2030-07-01T09:00:00+02:00" }, end: { dateTime: "2030-07-01T10:00:00+02:00" }, attendees: [{ email: "Bo@vertigo.dk" }, { email: "venue@example.com" }, { email: "room@example.com", resource: true }] }, "u-ana", users);
     expect(m?.people).toEqual(["u-ana", "u-bo"]);
     expect(m?.input).toMatchObject({ kind: "meeting", title: "Site visit", startTime: "09:00", guestsText: "venue@example.com" });

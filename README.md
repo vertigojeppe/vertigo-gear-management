@@ -716,9 +716,11 @@ shared projects calendar what changed and saves it in the app:
   title). With invitations on, only the copy in the shared calendar is
   read, not the invitation in the creator's own calendar.
 - **New events** someone adds to the shared calendar become calendar
-  entries: all-day ones time off for whoever made it, timed ones a meeting
-  with the attendees. Only events made by a user of the app (by their
-  Google address or sign-in email) count; repeating events are left out.
+  entries: all-day ones an assignment, timed ones a meeting, for whoever
+  made it and the attendees (time off is only made in the app). The event
+  stays where it was made, as the one event. Only events with a title made
+  by a user of the app (by their Google address or sign-in email) count;
+  repeating events are left out.
 
 The very first check only notes where the calendar stands, so nothing
 from before is imported.

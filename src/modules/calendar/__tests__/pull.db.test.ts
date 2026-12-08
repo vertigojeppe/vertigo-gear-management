@@ -7,8 +7,8 @@ import type { PulledEvent } from "../pull-logic";
 /**
  * Google → app with a fake calendar: the first pull only takes the token;
  * then an echo of the app's own push is skipped, a moved build-up changes
- * the job's call time, an all-day event someone made becomes their time
- * off (owning that event), and deleting an entry's event deletes the entry.
+ * the job's call time, an all-day event someone made becomes their
+ * assignment (owning that event), and deleting an entry's event deletes the entry.
  */
 const marker = `pull-${Date.now()}`;
 const SA = "sa@example.iam.gserviceaccount.com";
@@ -77,7 +77,7 @@ describe("pulling Google Calendar changes", () => {
         { id: keys.show, summary: pushedShow.summary, start: pushedShow.start as PulledEvent["start"], end: pushedShow.end as PulledEvent["end"], creator: { email: SA } },
         // Build-up dragged to 10:00 the same day.
         { id: keys[inKey], start: { dateTime: "2030-06-02T10:00:00+02:00" }, end: { dateTime: "2030-06-02T18:00:00+02:00" }, creator: { email: SA } },
-        // Made in Google by a user: time off for them.
+        // Made in Google by a user: an assignment for them.
         { id: `new-${marker}`, summary: `Ferie ${marker}`, start: { date: "2030-07-01" }, end: { date: "2030-07-04" }, creator: { email: user.email.toUpperCase() } },
       ],
       nextSyncToken: "t2",
@@ -88,7 +88,7 @@ describe("pulling Google Calendar changes", () => {
     expect((await prisma.project.findUniqueOrThrow({ where: { id: projectId } })).buildCall).toBe("10:00");
     const off = await prisma.calendarEntry.findFirstOrThrow({ where: { title: `Ferie ${marker}` }, include: { people: true } });
     made.push(off.id);
-    expect(off).toMatchObject({ kind: "time_off", allDay: true, startsAt: new Date("2030-07-01T00:00:00Z"), endsAt: new Date("2030-07-03T00:00:00Z"), createdById: user.id, googleEvent: { calendarId: "cal-projects", subject: null, eventId: `new-${marker}` } });
+    expect(off).toMatchObject({ kind: "assignment", allDay: true, startsAt: new Date("2030-07-01T00:00:00Z"), endsAt: new Date("2030-07-03T00:00:00Z"), createdById: user.id, googleEvent: { calendarId: "cal-projects", subject: null, eventId: `new-${marker}`, fromGoogle: true } });
     expect(off.people.map((x) => x.userId)).toEqual([user.id]);
 
     // Deleted in Google: the entry goes (once its own sync is no longer under way).

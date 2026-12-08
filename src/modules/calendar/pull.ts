@@ -99,7 +99,7 @@ async function applyEvent(ev: PulledEvent, ctx: Ctx, ownEmail: string): Promise<
   if (!creator) return false;
   const made = newEntryFrom(ev, creator.id, new Map([...ctx.users].map(([a, u]) => [a, u.id])));
   if (!made) return false;
-  await entries.create({ ...creator, role: creator.role as Actor["role"] }, { ...made.input, projectId: undefined }, made.people, { googleEvent: { calendarId: ctx.calendarId, subject: null, eventId: ev.id } });
+  await entries.create({ ...creator, role: creator.role as Actor["role"] }, { ...made.input, projectId: undefined }, made.people, { googleEvent: { calendarId: ctx.calendarId, subject: null, eventId: ev.id, fromGoogle: true } });
   return true;
 }
 

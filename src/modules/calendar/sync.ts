@@ -122,14 +122,17 @@ export async function syncRental(rentalId: string, client?: GoogleCalendar, dele
   return "synced";
 }
 
-/** Where an entry's Google event lives (CalendarEntry.googleEvent); `copyId`: its copy in the shared calendar. */
-export type GoogleRef = { calendarId: string; subject: string | null; eventId: string; copyId?: string | null };
+/**
+ * Where an entry's Google event lives (CalendarEntry.googleEvent); `copyId`: its copy in the shared calendar.
+ * `fromGoogle`: someone made the event in the shared calendar (pull.ts); it stays that one event there.
+ */
+export type GoogleRef = { calendarId: string; subject: string | null; eventId: string; copyId?: string | null; fromGoogle?: boolean };
 
 export function googleRef(v: unknown): GoogleRef | null {
   if (!v || typeof v !== "object") return null;
   const r = v as Record<string, unknown>;
   return typeof r.calendarId === "string" && typeof r.eventId === "string"
-    ? { calendarId: r.calendarId, subject: typeof r.subject === "string" ? r.subject : null, eventId: r.eventId, copyId: typeof r.copyId === "string" ? r.copyId : null }
+    ? { calendarId: r.calendarId, subject: typeof r.subject === "string" ? r.subject : null, eventId: r.eventId, copyId: typeof r.copyId === "string" ? r.copyId : null, fromGoogle: r.fromGoogle === true }
     : null;
 }
 
@@ -186,7 +189,14 @@ export async function syncEntry(entryId: string, makeClient?: (subject?: string)
     }
     return client(t.subject).upsert(t.calendarId, old?.eventId ?? null, t.event, { sendUpdates: t.sendUpdates });
   };
-  let used = entryGoogle(entry, { ...opts, invites: await appSettings.calendarInvites() });
+  const fromGoogle = old?.fromGoogle === true;
+  // Made in Google: no event in someone's own calendar plus a copy (two of the same), and keep who it invited.
+  let used = entryGoogle(entry, { ...opts, invites: !fromGoogle && (await appSettings.calendarInvites()) });
+  if (fromGoogle) {
+    const own = entry.creator?.email.toLowerCase();
+    const attendees = [...new Set([...entry.people.map((p) => p.email), ...entry.guests].map((a) => a.toLowerCase()))].filter((a) => a !== own).map((email) => ({ email }));
+    if (attendees.length) used = { ...used, event: { ...used.event, attendees } };
+  }
   let eventId: string;
   try {
     eventId = await write(used);
@@ -201,7 +211,7 @@ export async function syncEntry(entryId: string, makeClient?: (subject?: string)
     await client().delete(cfg.calendars.projects, copyId);
     copyId = null;
   }
-  await prisma.calendarEntry.update({ where: { id: entryId }, data: { googleEvent: { calendarId: used.calendarId, subject: used.subject ?? null, eventId, copyId } } });
+  await prisma.calendarEntry.update({ where: { id: entryId }, data: { googleEvent: { calendarId: used.calendarId, subject: used.subject ?? null, eventId, copyId, ...(fromGoogle ? { fromGoogle } : {}) } } });
   return used.subject ? "invited" : "shared";
 }
 

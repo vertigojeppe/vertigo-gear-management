@@ -118,6 +118,17 @@ describe("syncEntry", () => {
     ]);
   });
 
+  it("keeps an event made in Google as that one event in the shared calendar, invitations on or not", async () => {
+    await appSettings.setCalendarInvites({ ...actor, role: "admin" }, true);
+    const id = await entries.create(actor, meeting(), [annId, boId], { googleEvent: { calendarId: "shared", subject: null, eventId: "g-1", fromGoogle: true } });
+    const g = new FakeGoogle();
+    expect(await syncEntry(id, g.client)).toBe("shared");
+    expect(g.calls).toEqual([expect.objectContaining({ subject: undefined, method: "update", calendarId: "shared", eventId: "g-1", sendUpdates: false })]);
+    // Who it invited in Google stays invited; the creator is not added to their own event.
+    expect(g.calls[0].event?.attendees).toEqual([{ email: boEmail }, { email: "venue@example.com" }]);
+    expect((await prisma.calendarEntry.findUniqueOrThrow({ where: { id } })).googleEvent).toEqual({ calendarId: "shared", subject: null, eventId: "g-1", copyId: null, fromGoogle: true });
+  });
+
   it("removes the Google event of a deleted entry from the reference its job carries", async () => {
     const id = await entries.create(actor, meeting(), [annId]);
     const ref = { calendarId: "primary", subject: "ann@vertigo.dk", eventId: "evt-9", copyId: "evt-10" };
