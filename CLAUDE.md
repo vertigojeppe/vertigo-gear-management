@@ -971,9 +971,12 @@ the module.
   `titleFromSummary`, location) through `entries.update`; cancelled →
   `entries.remove`, unless a sync of that entry is pending or running
   (it may be swapping events). Unknown events made by a user (not the
-  service account, not recurring) → `newEntryFrom` (all-day = time off,
-  timed = meeting) via `entries.create(.., { googleEvent })`, so the
-  entry takes that event over. The acting `GOOGLE` actor has no id
+  service account, not recurring, with a title) → `newEntryFrom`
+  (all-day = assignment, timed = meeting; never time off) via
+  `entries.create(.., { googleEvent: { .., fromGoogle: true } })`, so the
+  entry takes that event over. `syncEntry` keeps a `fromGoogle` event
+  where it is (shared calendar, no invitation + copy pair even with
+  invitations on) and keeps its attendees. The acting `GOOGLE` actor has no id
   (`logActivity` writes no user).
 - iCal feeds: `src/modules/calendar/feeds.ts`, served at
   `/api/calendar/<token>.ics`. Project feeds go back

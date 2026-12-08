@@ -46,7 +46,7 @@ async function prepare(actor: Actor, input: EntryInput, peopleIds: string[]) {
  */
 export const entries = {
   /** `googleEvent`: the Google event it came from (made in Google, calendar/pull.ts), which the sync then takes over instead of adding one. */
-  async create(actor: Actor, input: EntryInput, peopleIds: string[], opts: { googleEvent?: { calendarId: string; subject: null; eventId: string } } = {}): Promise<string> {
+  async create(actor: Actor, input: EntryInput, peopleIds: string[], opts: { googleEvent?: { calendarId: string; subject: null; eventId: string; fromGoogle: true } } = {}): Promise<string> {
     assertCan(actor, "agenda.write");
     const d = await prepare(actor, input, peopleIds);
     const id = await prisma.$transaction(async (tx) => {

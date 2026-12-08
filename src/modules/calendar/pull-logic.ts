@@ -145,20 +145,19 @@ export function entryEdit(entry: EntryForm, ev: PulledEvent, pushed: { summary: 
 
 /**
  * A new calendar entry for an event someone made in the shared calendar:
- * whole days are time off for whoever made it, anything timed a meeting
- * with the attendees who are users as its people and the rest as guests.
- * `users` maps lower-case addresses (Google address and sign-in email) to
- * user ids. Null for events this cannot represent.
+ * whole days are an assignment, anything timed a meeting, with whoever made
+ * it and the attendees who are users as its people and the rest as guests.
+ * Never time off: that is only made in the app. `users` maps lower-case
+ * addresses (Google address and sign-in email) to user ids. Null for events
+ * this cannot represent.
  */
 export function newEntryFrom(ev: PulledEvent, creatorId: string, users: Map<string, string>): { input: EntryForm & { notes?: string; guestsText?: string }; people: string[] } | null {
   const when = eventWhen(ev);
-  if (!when || ev.recurrence?.length || ev.recurringEventId) return null;
   const title = (ev.summary ?? "").trim();
-  const base = { title, location: ev.location?.trim() || undefined, notes: ev.description?.trim() || undefined, ...entryWhenFields(when) };
-  if (when.allDay) return { input: { kind: "time_off", ...base }, people: [creatorId] };
-  if (!title) return null;
+  if (!when || !title || ev.recurrence?.length || ev.recurringEventId) return null;
   const emails = [...new Set((ev.attendees ?? []).filter((a) => a.email && !a.resource).map((a) => a.email!.toLowerCase()))];
   const people = [...new Set([creatorId, ...emails.flatMap((e) => (users.has(e) ? [users.get(e)!] : []))])];
   const guests = emails.filter((e) => !users.has(e));
-  return { input: { kind: "meeting", ...base, guestsText: guests.join(", ") || undefined }, people };
+  const input = { kind: when.allDay ? ("assignment" as const) : ("meeting" as const), title, location: ev.location?.trim() || undefined, notes: ev.description?.trim() || undefined, ...entryWhenFields(when), guestsText: guests.join(", ") || undefined };
+  return { input, people };
 }
