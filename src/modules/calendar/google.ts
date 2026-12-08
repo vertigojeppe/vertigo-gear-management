@@ -53,6 +53,11 @@ export function isGoogleConfigured(): boolean {
   return googleConfig() !== null;
 }
 
+/** Adding a calendar to someone's own list (acting as them); the delegation must allow it too. */
+export const CALENDAR_LIST_SCOPE = "https://www.googleapis.com/auth/calendar.calendarlist";
+/** The service account's own access to a calendar's sharing (no delegation involved). */
+const FULL_SCOPE = "https://www.googleapis.com/auth/calendar";
+
 /** People API scopes for guest suggestions; the delegation must allow them too (README, Google Calendar push). */
 export const PEOPLE_SCOPES = ["contacts.readonly", "contacts.other.readonly", "directory.readonly"].map((s) => `https://www.googleapis.com/auth/${s}`);
 
@@ -105,8 +110,8 @@ export class GoogleCalendar {
     private readonly subject?: string,
   ) {}
 
-  private async call(method: string, path: string, body?: unknown): Promise<Response> {
-    const token = await accessToken(this.account, this.fetchImpl, this.subject);
+  private async call(method: string, path: string, body?: unknown, scope?: string): Promise<Response> {
+    const token = await accessToken(this.account, this.fetchImpl, this.subject, scope);
     return this.fetchImpl(`https://www.googleapis.com/calendar/v3${path}`, {
       method,
       headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
@@ -151,6 +156,36 @@ export class GoogleCalendar {
       pageToken = json.nextPageToken;
       if (!pageToken) return { events, nextSyncToken: json.nextSyncToken ?? syncToken ?? "" };
     }
+  }
+
+  /** Who the calendar is shared with: lower-case address → role (owner, writer, reader, freeBusyReader). */
+  async sharing(calendarId: string): Promise<Map<string, string>> {
+    const out = new Map<string, string>();
+    let pageToken: string | undefined;
+    do {
+      const q = new URLSearchParams({ maxResults: "250", ...(pageToken ? { pageToken } : {}) });
+      const res = await this.call("GET", `/calendars/${encodeURIComponent(calendarId)}/acl?${q}`, undefined, FULL_SCOPE);
+      if (res.status === 403) throw new Error("Google will not show who the projects calendar is shared with: give the service account \"Make changes and manage sharing\" on it.");
+      if (!res.ok) throw new Error(`Google Calendar sharing ${res.status}: ${(await res.text()).slice(0, 300)}`);
+      const json = (await res.json()) as { items?: { role?: string; scope?: { type?: string; value?: string } }[]; nextPageToken?: string };
+      for (const r of json.items ?? []) if (r.scope?.type === "user" && r.scope.value && r.role) out.set(r.scope.value.toLowerCase(), r.role);
+      pageToken = json.nextPageToken;
+    } while (pageToken);
+    return out;
+  }
+
+  /** Share the calendar with one person, quietly (no email from Google). */
+  async share(calendarId: string, email: string, role: "writer"): Promise<void> {
+    const res = await this.call("POST", `/calendars/${encodeURIComponent(calendarId)}/acl?sendNotifications=false`, { role, scope: { type: "user", value: email } }, FULL_SCOPE);
+    if (!res.ok) throw new Error(`Google Calendar share ${res.status}: ${(await res.text()).slice(0, 300)}`);
+  }
+
+  /** Put a calendar the acting user may see into their own calendar list; true when added, false when it was there already. */
+  async addToList(calendarId: string): Promise<boolean> {
+    const res = await this.call("POST", "/users/me/calendarList", { id: calendarId }, CALENDAR_LIST_SCOPE);
+    if (res.status === 409) return false;
+    if (!res.ok) throw new Error(`Google Calendar list ${res.status}: ${(await res.text()).slice(0, 300)}`);
+    return true;
   }
 
   /** False when the event is deleted (cancelled, or gone altogether). */

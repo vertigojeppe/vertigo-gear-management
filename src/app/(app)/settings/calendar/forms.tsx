@@ -9,7 +9,8 @@ import { Field, FormError, FormSuccess } from "@/components/form/field";
 import { SubmitButton } from "@/components/form/submit-button";
 import { DecimalInput } from "@/components/form/decimal-input";
 import type { FormState } from "@/lib/forms";
-import { rotateFeedToken, runOutboxNow, saveCallHours, saveCalendarInvites } from "@/modules/calendar/actions";
+import { addCalendarForEveryone, rotateFeedToken, runOutboxNow, saveCallHours, saveCalendarInvites } from "@/modules/calendar/actions";
+import type { CalendarShareResult } from "@/modules/calendar";
 
 /** On/off for sending calendar entries as invitations through Google. */
 export function InvitesForm({ on }: { on: boolean }) {
@@ -30,6 +31,38 @@ export function InvitesForm({ on }: { on: boolean }) {
       <div>
         <SubmitButton pendingText={tc("loading")}>{tc("save")}</SubmitButton>
       </div>
+    </ActionForm>
+  );
+}
+
+/** One button: the projects calendar into every user's own Google Calendar, then how it went per person. */
+export function AddForEveryoneForm() {
+  const t = useTranslations("calendar");
+  const tc = useTranslations("common");
+  const [state, action] = useActionState<FormState<CalendarShareResult[]>, FormData>(addCalendarForEveryone, {});
+  return (
+    <ActionForm action={action} className="flex max-w-2xl flex-col gap-3">
+      <FormError message={state.error} />
+      <div>
+        <SubmitButton variant="outline" pendingText={tc("loading")}>
+          {t("addForEveryone")}
+        </SubmitButton>
+      </div>
+      {state.data && (
+        <ul className="divide-y rounded-md border text-sm">
+          {state.data.map((r) => (
+            <li key={r.email} className="flex flex-col gap-0.5 px-3 py-2 sm:flex-row sm:gap-3">
+              <span className="w-48 shrink-0 truncate font-medium" title={r.email}>
+                {r.name}
+              </span>
+              <span className={r.outcome === "failed" || r.outcome === "shared_only" ? "text-amber-700 dark:text-amber-300" : "text-muted-foreground"}>
+                {t(`addOutcome.${r.outcome}`)}
+                {r.error ? ` (${r.error})` : ""}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
     </ActionForm>
   );
 }

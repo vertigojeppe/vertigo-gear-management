@@ -9,6 +9,7 @@ import { appSettings } from "@/modules/settings/app-settings";
 import { feedTokens, type FeedScope } from "./feeds";
 import { registerCalendarHandlers } from "./handlers";
 import { queueAllEntrySyncs, queueAllProjectSyncs } from "./sync";
+import { addProjectsCalendarForEveryone, type CalendarShareResult } from "./share";
 
 export async function rotateFeedToken(formData: FormData): Promise<void> {
   const actor = await requireActor();
@@ -39,6 +40,17 @@ export async function saveCallHours(_prev: FormState<{ hours: number }>, formDat
   } catch (err) {
     const { error, fieldErrors, values } = errorState(err, echoValues(formData));
     return { ok: false, error, fieldErrors, values };
+  }
+}
+
+/** Settings › Calendar: share the projects calendar with every user and put it in their own Google Calendar. */
+export async function addCalendarForEveryone(): Promise<FormState<CalendarShareResult[]>> {
+  const actor = await requirePermission("settings.manage");
+  try {
+    return { ok: true, data: await addProjectsCalendarForEveryone(actor) };
+  } catch (err) {
+    const { error } = errorState(err);
+    return { ok: false, error };
   }
 }
 
