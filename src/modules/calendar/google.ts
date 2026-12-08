@@ -55,8 +55,8 @@ export function isGoogleConfigured(): boolean {
 
 /** Adding a calendar to someone's own list (acting as them); the delegation must allow it too. */
 export const CALENDAR_LIST_SCOPE = "https://www.googleapis.com/auth/calendar.calendarlist";
-/** The service account's own access to a calendar's sharing (no delegation involved). */
-const FULL_SCOPE = "https://www.googleapis.com/auth/calendar";
+/** Reading and changing a calendar's sharing acting as the admin who presses the button (Workspace will not let the service account manage sharing); the delegation must allow it too. */
+export const CALENDAR_ACL_SCOPE = "https://www.googleapis.com/auth/calendar.acls";
 
 /** People API scopes for guest suggestions; the delegation must allow them too (README, Google Calendar push). */
 export const PEOPLE_SCOPES = ["contacts.readonly", "contacts.other.readonly", "directory.readonly"].map((s) => `https://www.googleapis.com/auth/${s}`);
@@ -164,8 +164,8 @@ export class GoogleCalendar {
     let pageToken: string | undefined;
     do {
       const q = new URLSearchParams({ maxResults: "250", ...(pageToken ? { pageToken } : {}) });
-      const res = await this.call("GET", `/calendars/${encodeURIComponent(calendarId)}/acl?${q}`, undefined, FULL_SCOPE);
-      if (res.status === 403) throw new Error("Google will not show who the projects calendar is shared with: give the service account \"Make changes and manage sharing\" on it.");
+      const res = await this.call("GET", `/calendars/${encodeURIComponent(calendarId)}/acl?${q}`, undefined, CALENDAR_ACL_SCOPE);
+      if (res.status === 403) throw new Error(`${this.subject ?? "The service account"} may not manage sharing of the projects calendar: it needs to own it or have "Make changes and manage sharing".`);
       if (!res.ok) throw new Error(`Google Calendar sharing ${res.status}: ${(await res.text()).slice(0, 300)}`);
       const json = (await res.json()) as { items?: { role?: string; scope?: { type?: string; value?: string } }[]; nextPageToken?: string };
       for (const r of json.items ?? []) if (r.scope?.type === "user" && r.scope.value && r.role) out.set(r.scope.value.toLowerCase(), r.role);
@@ -176,7 +176,7 @@ export class GoogleCalendar {
 
   /** Share the calendar with one person, quietly (no email from Google). */
   async share(calendarId: string, email: string, role: "writer"): Promise<void> {
-    const res = await this.call("POST", `/calendars/${encodeURIComponent(calendarId)}/acl?sendNotifications=false`, { role, scope: { type: "user", value: email } }, FULL_SCOPE);
+    const res = await this.call("POST", `/calendars/${encodeURIComponent(calendarId)}/acl?sendNotifications=false`, { role, scope: { type: "user", value: email } }, CALENDAR_ACL_SCOPE);
     if (!res.ok) throw new Error(`Google Calendar share ${res.status}: ${(await res.text()).slice(0, 300)}`);
   }
 

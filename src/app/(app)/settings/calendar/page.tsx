@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { PageHeader } from "@/components/page-header";
 import { requirePermission } from "@/lib/auth/session";
-import { CALENDAR_LIST_SCOPE, CALENDAR_SCOPE, feedTokens, isGoogleConfigured, serviceAccountClientId } from "@/modules/calendar";
+import { CALENDAR_ACL_SCOPE, CALENDAR_LIST_SCOPE, CALENDAR_SCOPE, feedTokens, isGoogleConfigured, serviceAccountClientId } from "@/modules/calendar";
 import { appSettings } from "@/modules/settings";
 import { AddForEveryoneForm, CallHoursForm, FeedRow, InvitesForm, SyncNowButton } from "./forms";
 
@@ -50,7 +50,7 @@ export default async function CalendarSettingsPage() {
           <ol className="max-w-2xl list-decimal space-y-1 pl-5 text-sm">
             <li>{t("addStep1")}</li>
             <li>
-              {t("addStep2")} <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs">{CALENDAR_LIST_SCOPE}</code>
+              {t("addStep2")} <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs">{`${CALENDAR_LIST_SCOPE},${CALENDAR_ACL_SCOPE}`}</code>
             </li>
           </ol>
           <AddForEveryoneForm />
