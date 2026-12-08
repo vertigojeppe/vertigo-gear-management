@@ -709,6 +709,13 @@ the module.
   withdrawn): the shared projects calendar with names in the title. When
   the target changes, the old event is deleted first. Toggling queues
   `queueAllEntrySyncs`.
+- *Add for everyone* (Settings › Calendar, `addProjectsCalendarForEveryone`
+  in calendar/share.ts, `shareCalendarWith` tested with a fake): reads the
+  projects calendar's ACL as the service account (full calendar scope,
+  needs "manage sharing"), shares it as writer with each active, unhidden,
+  non-display user's Google address that lacks owner/writer, then
+  `addToList` acting as them (`CALENDAR_LIST_SCOPE` in the delegation).
+  Results per person: added | already | shared_only | failed.
 
 ## Office screen
 

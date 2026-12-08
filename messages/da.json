@@ -710,7 +710,18 @@
     "invitesStep4": "Gem der, og sæt så kryds herunder. Indtil da kommer aftaler i den fælles kalender.",
     "invites": "Send kalenderaftaler som invitationer",
     "invitesHelp": "Fri kommer i personens egen kalender; møder og opgaver sendes fra kalenderen hos den, der oprettede dem. Alle får også en kopi i den fælles kalender, så alle kan se dem. Folk uden en Vertigo Google-konto bliver i den fælles kalender.",
-    "invitesSaved": "Gemt. Kommende aftaler flyttes."
+    "invitesSaved": "Gemt. Kommende aftaler flyttes.",
+    "addTitle": "Projektkalenderen til alle",
+    "addIntro": "Deler projektkalenderen med alle brugere (Foretag ændringer i begivenheder) og tilføjer den i deres egen Google Kalender, så den vises på nettet, telefoner og Macs uden en feed-adresse. Kan trykkes igen, fx når der er kommet en ny bruger.",
+    "addStep1": "Giv i Google Kalender servicekontoen \"Foretag ændringer og administrer deling\" på projektkalenderen (Indstillinger og deling › Del med bestemte personer).",
+    "addStep2": "Tilføj dette scope ved siden af det andet i den domænedækkende delegering for klient-id'et nedenfor (se Invitationer):",
+    "addForEveryone": "Tilføj for alle",
+    "addOutcome": {
+      "added": "Tilføjet i deres Google Kalender",
+      "already": "Havde den allerede",
+      "shared_only": "Delt, men ikke tilføjet i deres kalender: de tilføjer den under Andre kalendere, eller tjek delegeringens scope",
+      "failed": "Mislykkedes"
+    }
   },
   "packingStatus": {
     "draft": "Kladde",

@@ -710,7 +710,18 @@
     "invitesStep4": "Save there, then tick the box below. Until then, entries go to the shared calendar.",
     "invites": "Send calendar entries as invitations",
     "invitesHelp": "Time off goes into the person's own calendar; meetings and assignments are sent from the calendar of whoever made them. All of them also get a copy in the shared calendar, so everyone sees them. People without a Vertigo Google account stay on the shared calendar.",
-    "invitesSaved": "Saved. Upcoming entries are being moved."
+    "invitesSaved": "Saved. Upcoming entries are being moved.",
+    "addTitle": "Projects calendar for everyone",
+    "addIntro": "Shares the projects calendar with every user (Make changes to events) and adds it to their own Google Calendar, so it shows on the web, phones and Macs without a feed address. Safe to press again, e.g. after adding a user.",
+    "addStep1": "In Google Calendar, give the service account \"Make changes and manage sharing\" on the projects calendar (Settings and sharing › Share with specific people).",
+    "addStep2": "In the domain-wide delegation for the client ID below (see Invitations), add this scope next to the other one:",
+    "addForEveryone": "Add for everyone",
+    "addOutcome": {
+      "added": "Added to their Google Calendar",
+      "already": "Already had it",
+      "shared_only": "Shared, but not added to their calendar: they add it under Other calendars, or check the delegation scope",
+      "failed": "Failed"
+    }
   },
   "packingStatus": {
     "draft": "Draft",
