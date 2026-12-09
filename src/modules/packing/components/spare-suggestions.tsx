@@ -17,7 +17,7 @@ type Ids = { projectId: string; listId: string };
  * the rules on the part. Add puts them on as ordinary lines; Not this time
  * hides one for this list; a shortage can go straight on the wish list.
  */
-export function SpareSuggestions({ ids, rows }: { ids: Ids; rows: SpareSuggestionRow[] }) {
+export function SpareSuggestions({ ids, rows, wishList = true }: { ids: Ids; rows: SpareSuggestionRow[]; wishList?: boolean }) {
   const t = useTranslations("packing");
   if (rows.length === 0) return null;
   return (
@@ -28,14 +28,14 @@ export function SpareSuggestions({ ids, rows }: { ids: Ids; rows: SpareSuggestio
       </div>
       <ul className="divide-y text-sm">
         {rows.map((r) => (
-          <SuggestionRow key={r.partId} ids={ids} row={r} />
+          <SuggestionRow key={r.partId} ids={ids} row={r} wishList={wishList} />
         ))}
       </ul>
     </section>
   );
 }
 
-function SuggestionRow({ ids, row }: { ids: Ids; row: SpareSuggestionRow }) {
+function SuggestionRow({ ids, row, wishList }: { ids: Ids; row: SpareSuggestionRow; wishList: boolean }) {
   const t = useTranslations("packing");
   const [state, action] = useActionState<FormState, FormData>(addLine, {});
   return (
@@ -61,6 +61,7 @@ function SuggestionRow({ ids, row }: { ids: Ids; row: SpareSuggestionRow }) {
           </ActionForm>
         )}
         {row.short > 0 &&
+          wishList &&
           (row.onWishList ? (
             <span className="text-xs text-muted-foreground">{t("sparesShortWished", { count: row.short })}</span>
           ) : (

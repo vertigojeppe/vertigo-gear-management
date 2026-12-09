@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { projectGearEnabled, switchOn } from "../features";
+import { projectGearEnabled, rentalsEnabled, subHireEnabled, switchOn, wishListEnabled } from "../features";
 
 describe("feature switches", () => {
   afterEach(() => vi.unstubAllEnvs());
@@ -16,5 +16,14 @@ describe("feature switches", () => {
     expect(projectGearEnabled()).toBe(false);
     vi.stubEnv("PROJECT_GEAR", "on");
     expect(projectGearEnabled()).toBe(true);
+  });
+
+  it("hides rentals, sub-hire and the wish list unless each is switched on", () => {
+    for (const [name, on] of [["RENTALS", rentalsEnabled], ["SUB_HIRE", subHireEnabled], ["WISH_LIST", wishListEnabled]] as const) {
+      vi.stubEnv(name, "");
+      expect(on()).toBe(false);
+      vi.stubEnv(name, "on");
+      expect(on()).toBe(true);
+    }
   });
 });

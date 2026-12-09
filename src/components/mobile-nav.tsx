@@ -26,7 +26,7 @@ export function MobileTopBar({ appName }: { appName: string }) {
 }
 
 /** Bottom tab bar for phones with a "More" sheet for the remaining sections. */
-export function MobileTabBar({ actor }: { actor: Actor }) {
+export function MobileTabBar({ actor, hidden = [] }: { actor: Actor; hidden?: string[] }) {
   const pathname = usePathname();
   const t = useTranslations();
   const [moreOpen, setMoreOpen] = useState(false);
@@ -67,7 +67,7 @@ export function MobileTabBar({ actor }: { actor: Actor }) {
             <SheetDescription>{t("common.signedInAs", { name: actor.name })}</SheetDescription>
           </SheetHeader>
           <div className="flex flex-col px-4">
-            {MORE_ITEMS.map((item) => (
+            {MORE_ITEMS.filter((i) => !hidden.includes(i.key)).map((item) => (
               <Link
                 key={item.key}
                 href={item.href}

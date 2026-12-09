@@ -4,6 +4,7 @@ import { Sidebar } from "./sidebar";
 import { MobileTabBar, MobileTopBar } from "./mobile-nav";
 import { ScrollContainer } from "./scroll-container";
 import { InstallHint } from "./pwa/install-hint";
+import { rentalsEnabled } from "@/lib/features";
 
 /**
  * Application frame.
@@ -19,16 +20,17 @@ import { InstallHint } from "./pwa/install-hint";
  * full width, and `roomy:` classes (globals.css) switch on its columns.
  */
 export function AppShell({ actor, layout, children }: { actor: Actor; layout: Layout; children: React.ReactNode }) {
+  const hidden = rentalsEnabled() ? [] : ["rentals"];
   return (
     <div data-layout={layout} className="flex h-dvh overflow-hidden">
-      <Sidebar actor={actor} appName={appConfig.name} />
+      <Sidebar actor={actor} appName={appConfig.name} hidden={hidden} />
       <div className="flex min-w-0 flex-1 flex-col">
         <MobileTopBar appName={appConfig.name} />
         <InstallHint />
         <ScrollContainer>
           <main className="mx-auto w-full max-w-6xl px-4 py-5 md:px-8 md:py-8 roomy:has-[[data-wide]]:max-w-none">{children}</main>
         </ScrollContainer>
-        <MobileTabBar actor={actor} />
+        <MobileTabBar actor={actor} hidden={hidden} />
       </div>
     </div>
   );
