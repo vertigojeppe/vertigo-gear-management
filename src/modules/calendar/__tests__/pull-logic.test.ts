@@ -57,7 +57,7 @@ describe("entries", () => {
     expect(m?.input).toMatchObject({ kind: "meeting", title: "Site visit", startTime: "09:00", guestsText: "venue@example.com" });
     // "Off:" is time off for whoever made it, whole days, nobody else on it.
     expect(newEntryFrom({ id: "o", summary: "off: Ferie", start: { date: "2030-07-01" }, end: { date: "2030-07-04" }, attendees: [{ email: "bo@vertigo.dk" }] }, "u-ana", users)).toEqual({ input: { kind: "time_off", title: "Ferie", notes: undefined, allDay: true, fromDate: "2030-07-01", toDate: "2030-07-03" }, people: ["u-ana"] });
-    expect(newEntryFrom({ id: "o2", summary: "Off:", start: { dateTime: "2030-07-01T22:00:00+02:00" }, end: { dateTime: "2030-07-03T00:00:00+02:00" } }, "u-ana", users)?.input).toMatchObject({ kind: "time_off", title: "", fromDate: "2030-07-01", toDate: "2030-07-02" });
+    expect(newEntryFrom({ id: "o2", summary: "FRI :", start: { dateTime: "2030-07-01T22:00:00+02:00" }, end: { dateTime: "2030-07-03T00:00:00+02:00" } }, "u-ana", users)?.input).toMatchObject({ kind: "time_off", title: "", fromDate: "2030-07-01", toDate: "2030-07-02" });
     expect(newEntryFrom({ id: "z", summary: "Weekly", recurrence: ["RRULE:FREQ=WEEKLY"], start: { dateTime: "2030-07-01T09:00:00+02:00" } }, "u-ana", users)).toBeNull();
   });
 });
