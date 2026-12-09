@@ -12,7 +12,7 @@ import { LanguageToggle } from "@/components/language-toggle";
 import type { Actor } from "@/lib/auth/session";
 
 /** Desktop navigation. Hidden below the md breakpoint. */
-export function Sidebar({ actor, appName }: { actor: Actor; appName: string }) {
+export function Sidebar({ actor, appName, hidden = [] }: { actor: Actor; appName: string; hidden?: string[] }) {
   const pathname = usePathname();
   const t = useTranslations();
   const groups: { key: "main" | "tools"; label?: string }[] = [
@@ -35,7 +35,7 @@ export function Sidebar({ actor, appName }: { actor: Actor; appName: string }) {
                 {group.label}
               </p>
             )}
-            {NAV_ITEMS.filter((i) => i.group === group.key).map((item) => {
+            {NAV_ITEMS.filter((i) => i.group === group.key && !hidden.includes(i.key)).map((item) => {
               const active = isActive(pathname, item.href);
               return (
                 <Link

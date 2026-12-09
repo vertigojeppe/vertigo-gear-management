@@ -649,6 +649,9 @@ docker compose --profile tunnel up -d --force-recreate app
 | Setting | What it does |
 |---|---|
 | `PROJECT_GEAR=on` | Brings back gear on projects: reserving gear, renting in sub-hire gear, the project quote, and starting a packing list from the reservations. Off by default; nothing is deleted while it is off. Rentals are not affected. |
+| `RENTALS=on` | Brings back the Rentals section (nav item, overdue rentals on the dashboard). Off by default; rentals stay reachable by address and nothing is deleted. |
+| `SUB_HIRE=on` | Brings back the sub-hire catalog tab under Inventory and the sub-hire items on contact pages. Off by default. |
+| `WISH_LIST=on` | Brings back the wish list tab under Inventory and the "add to wish list" buttons. Off by default. |
 | `TWO_FACTOR_REQUIRED_ROLES` | Who must use two-factor sign-in: `admin` when unset, `admin,member`, or `none`. |
 | `MAX_UPLOAD_MB` | Largest document upload (500 by default). |
 | `GEMINI_API_KEY` | Turns on *Look up specs* on model pages. A free key from [Google AI Studio](https://aistudio.google.com) (*Get API key*). On the free tier Google may use the requests (public product pages and model names) to improve its products. |

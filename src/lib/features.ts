@@ -17,3 +17,18 @@ export function switchOn(value: string | undefined): boolean {
 export function projectGearEnabled(): boolean {
   return switchOn(process.env.PROJECT_GEAR);
 }
+
+/** Rentals: the nav item and overdue rentals on the dashboard. Off unless RENTALS=on. */
+export function rentalsEnabled(): boolean {
+  return switchOn(process.env.RENTALS);
+}
+
+/** Sub-hire catalog: its inventory tab and the contact page's "Sub-hire items". Off unless SUB_HIRE=on. */
+export function subHireEnabled(): boolean {
+  return switchOn(process.env.SUB_HIRE);
+}
+
+/** Wish list: its inventory tab and the "add to wish list" buttons (running low, spare shortfalls). Off unless WISH_LIST=on. */
+export function wishListEnabled(): boolean {
+  return switchOn(process.env.WISH_LIST);
+}

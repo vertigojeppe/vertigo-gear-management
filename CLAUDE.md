@@ -375,6 +375,15 @@ the module.
   services, routes and rentals are untouched. CI and Playwright run with it
   on so the hidden parts stay tested; pass it when starting a server for
   the browser tests by hand.
+- **Rentals, sub-hire and the wish list are hidden too**, the same way:
+  `rentalsEnabled()` (`RENTALS=on`: the nav item, passed to `Sidebar` /
+  `MobileTabBar` as `hidden` by `AppShell`, and overdue rentals on the
+  dashboard), `subHireEnabled()` (`SUB_HIRE=on`: the inventory tab and the
+  contact page's sub-hire items) and `wishListEnabled()` (`WISH_LIST=on`:
+  the inventory tab and the wish-list buttons on the dashboard and spare
+  suggestions). `InventoryTabs` is a server wrapper that picks the tabs
+  for the client `InventoryTabLinks`. Data, routes and the calendar /
+  board bars are untouched; CI and Playwright run with all three on.
 - **One allocation table.** `Allocation` rows (project or rental line,
   model, quantity, optional unit, inclusive dates) are the only source for
   availability. `computeAvailability` / `checkRequest` in

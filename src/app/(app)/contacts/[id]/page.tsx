@@ -8,6 +8,7 @@ import { StatusPill } from "@/components/status-pill";
 import { can, requirePermission } from "@/lib/auth/session";
 import { formatDate } from "@/lib/format";
 import { contactDetail } from "@/modules/contacts";
+import { subHireEnabled } from "@/lib/features";
 import { ContactDialog, DeleteContactButton } from "@/modules/contacts/components/contact-forms";
 import { PROJECT_STATUSES } from "../../../../../config/app.config";
 
@@ -104,7 +105,7 @@ export default async function ContactPage(props: { params: Promise<{ id: string 
         </section>
       )}
 
-      {canInventory && d.subHire.length > 0 && (
+      {canInventory && subHireEnabled() && d.subHire.length > 0 && (
         <section className="flex flex-col gap-2">
           <h2 className="text-lg font-medium">{t("subHireOwned")}</h2>
           <ul className="divide-y rounded-md border text-sm">

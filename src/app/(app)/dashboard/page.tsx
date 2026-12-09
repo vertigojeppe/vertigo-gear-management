@@ -19,6 +19,7 @@ import { entriesBetween } from "@/modules/agenda";
 import { entryLabel } from "@/modules/agenda/components/entry-list";
 import { addDays, dateToZonedInput, today } from "@/lib/dates";
 import { overdueRentals } from "@/modules/rentals";
+import { rentalsEnabled, wishListEnabled } from "@/lib/features";
 import { StatusPill } from "@/components/status-pill";
 import { PROJECT_STATUSES } from "../../../../config/app.config";
 
@@ -28,7 +29,7 @@ export default async function DashboardPage() {
   const actor = await requireActor();
   const t = await getTranslations("dashboard");
   const tl = await getTranslations("locationType");
-  const [stats, activity, upcoming, overdue, mine, low, myEntries, myTodos] = await Promise.all([dashboardStats(), recentActivity(15), upcomingProjects(6), overdueRentals(), myDay(actor.id), lowStock(), entriesBetween(today(), addDays(today(), 1), { userId: actor.id }), todos.list(actor.id)]);
+  const [stats, activity, upcoming, overdue, mine, low, myEntries, myTodos] = await Promise.all([dashboardStats(), recentActivity(15), upcomingProjects(6), rentalsEnabled() ? overdueRentals() : [], myDay(actor.id), lowStock(), entriesBetween(today(), addDays(today(), 1), { userId: actor.id }), todos.list(actor.id)]);
   // My meetings, time off and assignments sit among the plan rows of today and tomorrow (all-day ones first).
   const ta = await getTranslations("agenda");
   const time = (d: Date) => dateToZonedInput(d).slice(11, 16);
@@ -51,7 +52,8 @@ export default async function DashboardPage() {
   );
   mine.schedule = [...entryRows, ...mine.schedule].sort((a, b) => a.day.localeCompare(b.day) || a.time.localeCompare(b.time));
   const tcons = await getTranslations("consumables");
-  const canWish = can(actor.role, "inventory.write");
+  const wishList = wishListEnabled();
+  const canWish = wishList && can(actor.role, "inventory.write");
   const tp = await getTranslations("projectStatus");
   const inHouse = stats.statusTotals.in_house?.units ?? 0;
   const out = (stats.statusTotals.on_project?.units ?? 0) + (stats.statusTotals.rented_out?.units ?? 0);
@@ -215,7 +217,7 @@ export default async function DashboardPage() {
                   <StatusPill color="red">
                     {formatQty(r.stock, r.unit, tcons("pcs"))} / {formatQty(r.minStock, r.unit, tcons("pcs"))}
                   </StatusPill>
-                  {r.onWishList ? (
+                  {r.onWishList && wishList ? (
                     <Link href="/inventory/wishlist" className="text-xs text-muted-foreground underline">
                       {tcons("onWishList")}
                     </Link>

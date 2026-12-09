@@ -18,6 +18,7 @@ import { SpareSuggestions } from "@/modules/packing/components/spare-suggestions
 import { AddExtraForm, ExtraList } from "@/modules/packing/components/extras";
 import { PACKING_STATUSES } from "../../../../../../../config/app.config";
 import { glossary } from "@/modules/settings";
+import { wishListEnabled } from "@/lib/features";
 
 export async function generateMetadata(props: { params: Promise<{ id: string; listId: string }> }): Promise<Metadata> {
   const { listId } = await props.params;
@@ -108,7 +109,7 @@ export default async function PackingListPage(props: { params: Promise<{ id: str
       {editable && (
         <>
           <GearPicker target={{ kind: "list", ...ids }} catalog={catalog} cases={caseOptions} glossaryGroups={glossaryGroups} />
-          <SpareSuggestions ids={ids} rows={spares} />
+          <SpareSuggestions ids={ids} rows={spares} wishList={wishListEnabled()} />
           <AddExtraForm ids={ids} />
           <div className="flex flex-wrap gap-2">
             {templates.length > 0 && <ApplyTemplateDialog ids={ids} templates={templates.map((x) => ({ id: x.id, label: `${x.name} (${x._count.lines})` }))} />}
